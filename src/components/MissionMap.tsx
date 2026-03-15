@@ -4,9 +4,12 @@ import type { NormalizedMissionState, Contact, MarineWeatherData } from "../../t
 import type { MaritimeLayerState, MaritimeLayerKey } from "../services/maritimeLayers";
 import { OPENSEAMAP_TILE_URL } from "../services/maritimeLayers";
 import MapLayerControls from "./MapLayerControls";
+import { ASV_COLORS } from "../App";
 
 interface MissionMapProps {
   state: NormalizedMissionState;
+  allAsvStates: NormalizedMissionState[];
+  activeAsvIdx: number;
   selectedContactId: string | null;
   selectedEventId: string | null;
   onContactSelect: (contactId: string) => void;
@@ -34,8 +37,8 @@ const HEALTH_FILL: Record<string, string> = {
 
 // ─── Icon builders ────────────────────────────────────────────────────────────
 
-function ownshipIcon(headingDeg: number, health: string): L.DivIcon {
-  const color = HEALTH_FILL[health] ?? "#22d3ee";
+function ownshipIcon(headingDeg: number, health: string, overrideColor?: string): L.DivIcon {
+  const color = overrideColor ?? (HEALTH_FILL[health] ?? "#22d3ee");
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"
          style="transform:rotate(${headingDeg}deg);overflow:visible;">
@@ -47,6 +50,21 @@ function ownshipIcon(headingDeg: number, health: string): L.DivIcon {
     className: "",
     iconSize: [32, 32],
     iconAnchor: [16, 16],
+  });
+}
+
+function inactiveOwnshipIcon(headingDeg: number, color: string): L.DivIcon {
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32"
+         style="transform:rotate(${headingDeg}deg);overflow:visible;">
+      <polygon points="16,2 22,28 16,24 10,28"
+               fill="${color}" fill-opacity="0.55" stroke="#0f172a" stroke-width="1.5"/>
+    </svg>`;
+  return L.divIcon({
+    html: svg,
+    className: "",
+    iconSize: [24, 24],
+    iconAnchor: [12, 12],
   });
 }
 
@@ -116,6 +134,8 @@ function aisIcon(contact: Contact): L.DivIcon {
 
 export default function MissionMap({
   state,
+  allAsvStates,
+  activeAsvIdx,
   selectedContactId,
   selectedEventId,
   onContactSelect,
@@ -209,6 +229,8 @@ export default function MissionMap({
 
     console.log("[FleetCommand:Map] rendering overlays", {
       contactCount: state.contacts.length,
+      asvCount: allAsvStates.length,
+      activeAsvIdx,
       selectedContactId,
       selectedEventId,
       eventLinkedContactId,
@@ -221,6 +243,18 @@ export default function MissionMap({
 
     const layers: L.Layer[] = [];
     const { mission, ownship, contacts } = state;
+
+    // 0. Inactive ASV actual tracks (faint, color-coded)
+    allAsvStates.forEach((asvState, idx) => {
+      if (idx === activeAsvIdx) return;
+      if (asvState.mission.actualTrack.length < 2) return;
+      const color = ASV_COLORS[idx] ?? "#94a3b8";
+      const trackLine = L.polyline(
+        asvState.mission.actualTrack.map((p) => [p.lat, p.lon] as [number, number]),
+        { color, weight: 1.5, opacity: 0.4, dashArray: "4 4" }
+      ).addTo(map);
+      layers.push(trackLine);
+    });
 
     // 1. Mission polygon (search area)
     if (mission.searchPolygon && mission.searchPolygon.length >= 3) {
@@ -342,16 +376,35 @@ export default function MissionMap({
       }
     }
 
-    // 7. Ownship (always on top)
+    // 7. Inactive ASV ownships (rendered below active one)
+    allAsvStates.forEach((asvState, idx) => {
+      if (idx === activeAsvIdx) return; // skip active — rendered last
+      const asv = asvState.ownship;
+      const color = ASV_COLORS[idx] ?? "#94a3b8";
+      const marker = L.marker(
+        [asv.position.lat, asv.position.lon],
+        {
+          icon: inactiveOwnshipIcon(asv.headingDeg, color),
+          zIndexOffset: 900,
+        }
+      ).addTo(map);
+      marker.bindTooltip(
+        `ASV-${idx + 1} ${asv.name} · ${asv.speedKts.toFixed(1)} kts · ${asv.headingDeg}° · ${asv.modeLabel}`,
+        { permanent: false, direction: "top" }
+      );
+      layers.push(marker);
+    });
+
+    // Active ownship (always on top)
     const ownshipMarker = L.marker(
       [ownship.position.lat, ownship.position.lon],
       {
-        icon: ownshipIcon(ownship.headingDeg, ownship.health ?? "ok"),
+        icon: ownshipIcon(ownship.headingDeg, ownship.health ?? "ok", ASV_COLORS[activeAsvIdx]),
         zIndexOffset: 1000,
       }
     ).addTo(map);
     ownshipMarker.bindTooltip(
-      `${ownship.name} · ${ownship.speedKts.toFixed(1)} kts · ${ownship.headingDeg}° · ${ownship.modeLabel}`,
+      `ASV-${activeAsvIdx + 1} ${ownship.name} · ${ownship.speedKts.toFixed(1)} kts · ${ownship.headingDeg}° · ${ownship.modeLabel}`,
       { permanent: false, direction: "top" }
     );
     layers.push(ownshipMarker);
@@ -374,19 +427,36 @@ export default function MissionMap({
     console.log("[FleetCommand:Map] overlays rendered", {
       layerCount: layers.length,
     });
-  }, [state, selectedContactId, selectedEventId, maritimeLayers.aisTraffic, aisContacts]);
+  }, [state, allAsvStates, activeAsvIdx, selectedContactId, selectedEventId, maritimeLayers.aisTraffic, aisContacts]);
 
   return (
     <div className="relative w-full h-full">
       {/* Panel header */}
       <div className="absolute top-0 left-0 right-0 z-[1000] flex items-center justify-between px-3 py-1.5 bg-gray-900/80 backdrop-blur-sm border-b border-gray-700">
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-          Mission Map — {state.mission.missionName}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+            Mission Map
+          </span>
+          {allAsvStates.map((s, i) => (
+            <span
+              key={i}
+              className="text-xs font-mono px-1.5 py-0.5 rounded"
+              style={{
+                color: ASV_COLORS[i],
+                border: `1px solid ${ASV_COLORS[i]}`,
+                opacity: i === activeAsvIdx ? 1 : 0.5,
+                backgroundColor: i === activeAsvIdx ? `${ASV_COLORS[i]}20` : "transparent",
+              }}
+              title={s.ownship.name}
+            >
+              ASV-{i + 1}
+            </span>
+          ))}
+        </div>
         <button
           onClick={centerOnOwnship}
           className="text-xs text-cyan-400 hover:text-cyan-300 font-mono px-2 py-0.5 rounded border border-gray-600 hover:border-cyan-600 transition-colors"
-          title="Center on ownship"
+          title="Center on active ownship"
         >
           ⊙ CENTER
         </button>

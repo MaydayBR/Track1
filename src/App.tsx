@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { normalizeRawFeed } from "../types";
-import { mockRawFeed } from "../data/mockMissionState";
+import { mockRawFeeds } from "../data/mockMissionState";
 import type { NormalizedMissionState, Contact, MarineWeatherData } from "../types";
 import { Loader2, AlertTriangle } from "lucide-react";
 import MissionMap from "./components/MissionMap";
@@ -12,22 +12,30 @@ import { DEFAULT_MARITIME_LAYERS } from "./services/maritimeLayers";
 import { fetchAISContacts } from "./services/aisService";
 import { fetchMarineWeather } from "./services/weatherService";
 
+// ─── ASV color palette (cyan, lime, orange) ───────────────────────────────────
+export const ASV_COLORS = ["#22d3ee", "#a3e635", "#fb923c"] as const;
+export const ASV_NAMES = ["UVS-241 SIREN", "UVS-118 TRITON", "UVS-305 AEGIS"] as const;
+
 // ─── Data initialization ──────────────────────────────────────────────────────
 
 type InitResult =
-  | { ok: true; state: NormalizedMissionState }
+  | { ok: true; states: NormalizedMissionState[] }
   | { ok: false; error: Error };
 
-function initializeState(): InitResult {
+function initializeAllStates(): InitResult {
   try {
-    console.log("[FleetCommand:App] normalizing mock feed");
-    const normalized = normalizeRawFeed(mockRawFeed);
-    console.log("[FleetCommand:App] init", {
-      contactCount: normalized.contacts.length,
-      alertCount: normalized.alerts.length,
-      episodeKeys: Object.keys(normalized.decisionEpisodesByEvent),
+    console.log("[FleetCommand:App] normalizing all ASV feeds", { count: mockRawFeeds.length });
+    const states = mockRawFeeds.map((feed, i) => {
+      const s = normalizeRawFeed(feed);
+      console.log(`[FleetCommand:App] ASV-${i + 1} normalized`, {
+        name: s.ownship.name,
+        contactCount: s.contacts.length,
+        alertCount: s.alerts.length,
+      });
+      return s;
     });
-    return { ok: true, state: normalized };
+    console.log("[FleetCommand:App] all ASVs ready", { asvCount: states.length });
+    return { ok: true, states };
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
     console.error("[FleetCommand:App] normalization failed", {
@@ -41,12 +49,20 @@ function initializeState(): InitResult {
 // ─── App ──────────────────────────────────────────────────────────────────────
 
 function App() {
-  const result = useMemo<InitResult>(initializeState, []);
+  const result = useMemo<InitResult>(initializeAllStates, []);
+
+  // ── Active ASV selection ─────────────────────────────────────────────────
+  const [activeAsvIdx, setActiveAsvIdx] = useState(0);
+
+  const handleAsvSelect = useCallback((idx: number) => {
+    console.log("[FleetCommand:App] ASV selected", { idx, name: ASV_NAMES[idx] });
+    setActiveAsvIdx(idx);
+    setSelectedEventId(null);
+    setSelectedContactId(null);
+  }, []);
 
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
-  const [selectedContactId, setSelectedContactId] = useState<string | null>(
-    null
-  );
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
 
   const handleEventSelect = useCallback((eventId: string) => {
     console.log("[FleetCommand:App] event selected", { eventId });
@@ -74,27 +90,27 @@ function App() {
 
   // Fetch AIS contacts when the layer is toggled on
   useEffect(() => {
-    if (!maritimeLayers.aisTraffic || !result.ok) {
-      if (!maritimeLayers.aisTraffic) setAisContacts([]);
+    if (!result.ok) return;
+    if (!maritimeLayers.aisTraffic) {
+      setAisContacts([]);
       return;
     }
-    const { lat, lon } = result.state.ownship.position;
+    const { lat, lon } = result.states[0].ownship.position;
     console.log("[FleetCommand:App] fetching AIS contacts");
     fetchAISContacts(lat, lon).then((contacts) => {
-      console.log("[FleetCommand:App] AIS contacts loaded", {
-        count: contacts.length,
-      });
+      console.log("[FleetCommand:App] AIS contacts loaded", { count: contacts.length });
       setAisContacts(contacts);
     });
   }, [maritimeLayers.aisTraffic, result]);
 
   // Fetch marine weather when the layer is toggled on
   useEffect(() => {
-    if (!maritimeLayers.weather || !result.ok) {
-      if (!maritimeLayers.weather) setWeatherData(null);
+    if (!result.ok) return;
+    if (!maritimeLayers.weather) {
+      setWeatherData(null);
       return;
     }
-    const { lat, lon } = result.state.ownship.position;
+    const { lat, lon } = result.states[0].ownship.position;
     setWeatherLoading(true);
     console.log("[FleetCommand:App] fetching marine weather");
     fetchMarineWeather(lat, lon).then((data) => {
@@ -124,32 +140,39 @@ function App() {
     );
   }
 
-  const { state } = result;
-
+  const { states } = result;
+  const activeState = states[activeAsvIdx];
   const hasCommsIssue =
-    state.commsStatus.isStale || state.commsStatus.degraded;
+    activeState.commsStatus.isStale || activeState.commsStatus.degraded;
 
   return (
     <div className="flex flex-col h-screen bg-gray-950 text-gray-100 overflow-hidden">
-      {/* Telemetry Bar */}
+      {/* Telemetry Bar — shows active ASV */}
       <ErrorBoundary panelName="TelemetryBar">
-        <TelemetryBar state={state} />
+        <TelemetryBar
+          state={activeState}
+          activeAsvIdx={activeAsvIdx}
+          asvCount={states.length}
+          onAsvSelect={handleAsvSelect}
+        />
       </ErrorBoundary>
 
       {/* Comms Banner — only shown when degraded */}
       {hasCommsIssue && (
         <ErrorBoundary panelName="CommsBanner">
-          <CommsBanner commsStatus={state.commsStatus} />
+          <CommsBanner commsStatus={activeState.commsStatus} />
         </ErrorBoundary>
       )}
 
       {/* Main panels */}
       <div className="flex flex-1 min-h-0 overflow-hidden">
-        {/* Mission Map — 60% width */}
+        {/* Mission Map — 60% width, shows ALL ASVs */}
         <div className="w-3/5 min-w-0 border-r border-gray-700 overflow-hidden">
           <ErrorBoundary panelName="MissionMap">
             <MissionMap
-              state={state}
+              state={activeState}
+              allAsvStates={states}
+              activeAsvIdx={activeAsvIdx}
               selectedContactId={selectedContactId}
               selectedEventId={selectedEventId}
               onContactSelect={handleContactSelect}
@@ -168,7 +191,7 @@ function App() {
           <div className="flex-[55] min-h-0 border-b border-gray-700 overflow-hidden">
             <ErrorBoundary panelName="FleetCommander">
               <FleetCommander
-                state={state}
+                state={activeState}
                 selectedEventId={selectedEventId}
                 selectedContactId={selectedContactId}
               />
@@ -179,7 +202,7 @@ function App() {
           <div className="flex-[45] min-h-0 overflow-hidden">
             <ErrorBoundary panelName="EventTimeline">
               <EventTimeline
-                alerts={state.alerts}
+                alerts={activeState.alerts}
                 selectedEventId={selectedEventId}
                 onEventSelect={handleEventSelect}
               />
@@ -193,7 +216,17 @@ function App() {
 
 // ─── Telemetry Bar ────────────────────────────────────────────────────────────
 
-function TelemetryBar({ state }: { state: NormalizedMissionState }) {
+function TelemetryBar({
+  state,
+  activeAsvIdx,
+  asvCount,
+  onAsvSelect,
+}: {
+  state: NormalizedMissionState;
+  activeAsvIdx: number;
+  asvCount: number;
+  onAsvSelect: (idx: number) => void;
+}) {
   const o = state.ownship;
 
   const healthColor =
@@ -206,39 +239,65 @@ function TelemetryBar({ state }: { state: NormalizedMissionState }) {
   const updatedStr = safeTimeStr(o.updatedAt);
 
   return (
-    <div className="h-10 flex items-center px-4 gap-3 bg-gray-900 border-b border-gray-700 shrink-0 text-xs font-mono text-gray-100 overflow-x-auto whitespace-nowrap">
-      <span className="font-semibold text-cyan-400 uppercase tracking-wide">
-        {o.name}
-      </span>
-      <Divider />
-      <span className="text-gray-400">MODE</span>
-      <span>{o.modeLabel}</span>
-      <Divider />
-      <span className="text-gray-400">PHASE</span>
-      <span>{o.missionPhase}</span>
-      <Divider />
-      <span className="text-gray-400">SPD</span>
-      <span>{o.speedKts.toFixed(1)} kts</span>
-      <Divider />
-      <span className="text-gray-400">HDG</span>
-      <span>{String(Math.round(o.headingDeg)).padStart(3, "0")}°</span>
-      <Divider />
-      <span className="text-gray-400">FUEL</span>
-      <span>{o.fuelPct}%</span>
-      {o.batteryPct !== null && (
-        <>
-          <Divider />
-          <span className="text-gray-400">BAT</span>
-          <span>{o.batteryPct}%</span>
-        </>
-      )}
-      <Divider />
-      <span
-        className={`w-2 h-2 rounded-full shrink-0 ${healthColor}`}
-        title={`Health: ${o.health ?? "ok"}`}
-      />
-      <Divider />
-      <span className="text-gray-500">{updatedStr}</span>
+    <div className="flex items-center bg-gray-900 border-b border-gray-700 shrink-0 text-xs font-mono text-gray-100">
+      {/* ASV selector tabs */}
+      <div className="flex items-stretch shrink-0 border-r border-gray-700">
+        {Array.from({ length: asvCount }, (_, i) => (
+          <button
+            key={i}
+            onClick={() => onAsvSelect(i)}
+            className={`px-3 h-10 font-semibold uppercase tracking-wide transition-colors whitespace-nowrap ${
+              i === activeAsvIdx
+                ? "text-gray-900 bg-opacity-100"
+                : "text-gray-400 hover:text-gray-200"
+            }`}
+            style={
+              i === activeAsvIdx
+                ? { backgroundColor: ASV_COLORS[i], color: "#0f172a" }
+                : { borderRight: i < asvCount - 1 ? "1px solid #374151" : undefined }
+            }
+            title={ASV_NAMES[i]}
+          >
+            ASV-{i + 1}
+          </button>
+        ))}
+      </div>
+
+      {/* Telemetry fields */}
+      <div className="flex items-center gap-3 px-4 overflow-x-auto whitespace-nowrap">
+        <span className="font-semibold uppercase tracking-wide" style={{ color: ASV_COLORS[activeAsvIdx] }}>
+          {o.name}
+        </span>
+        <Divider />
+        <span className="text-gray-400">MODE</span>
+        <span>{o.modeLabel}</span>
+        <Divider />
+        <span className="text-gray-400">PHASE</span>
+        <span>{o.missionPhase}</span>
+        <Divider />
+        <span className="text-gray-400">SPD</span>
+        <span>{o.speedKts.toFixed(1)} kts</span>
+        <Divider />
+        <span className="text-gray-400">HDG</span>
+        <span>{String(Math.round(o.headingDeg)).padStart(3, "0")}°</span>
+        <Divider />
+        <span className="text-gray-400">FUEL</span>
+        <span>{o.fuelPct}%</span>
+        {o.batteryPct !== null && (
+          <>
+            <Divider />
+            <span className="text-gray-400">BAT</span>
+            <span>{o.batteryPct}%</span>
+          </>
+        )}
+        <Divider />
+        <span
+          className={`w-2 h-2 rounded-full shrink-0 ${healthColor}`}
+          title={`Health: ${o.health ?? "ok"}`}
+        />
+        <Divider />
+        <span className="text-gray-500">{updatedStr}</span>
+      </div>
     </div>
   );
 }

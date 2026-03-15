@@ -226,41 +226,7 @@ export default function FleetCommander({
         ) : (
           <>
             <Section label="Situation" content={episode.situation} />
-            <Section label="Reason" content={episode.reason} />
-
-            {episode.evidence.length > 0 && (
-              <div>
-                <SectionLabel label="Evidence" />
-                <ul className="mt-1 space-y-1">
-                  {episode.evidence.map((ev, i) => (
-                    <li
-                      key={i}
-                      className="flex gap-2 text-xs text-gray-300"
-                    >
-                      <span className="text-cyan-500 shrink-0">•</span>
-                      <span>
-                        <span className="text-gray-400">
-                          {ev.label}:
-                        </span>{" "}
-                        {ev.value}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <Section
-              label="Recommendation"
-              content={episode.recommendation}
-            />
-
-            {episode.expectedNextStep && (
-              <Section
-                label="Expected Next"
-                content={episode.expectedNextStep}
-              />
-            )}
+            <Section label="Action" content={episode.action} />
           </>
         )}
       </div>

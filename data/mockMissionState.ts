@@ -229,173 +229,76 @@ export const mockRawFeed: unknown = {
     {
       id: "de0",
       triggerEventId: null,
-      situation:
-        "UVS-241 SIREN is executing Search Leg 3 of 7 at 4.2 kts on heading 047°T. A fast-closing surface contact (TGT-01) has triggered a CPA breach alert. RF comms are degraded; acoustic backup is active.",
-      reason:
-        "Autonomous collision avoidance logic is actively monitoring TGT-01 and has flagged a potential Rule 16 give-way obligation. The vessel is evaluating an early course alteration to starboard to open the CPA margin above the 0.5 nm safety threshold.",
+      situation: "Fast mover approaching — CPA breach alert active",
+      action: "SIREN initiated starboard turn to increase separation from TGT-01.",
       confidence: 82,
       confidenceLabel: "High",
-      recommendation:
-        "Monitor TGT-01 behavior over the next 3 minutes. If CPA does not improve, consider issuing a manual course override to 090°T to create additional separation. No immediate intervention required.",
-      expectedNextStep:
-        "Autonomous starboard correction of ~15° initiated within 60 sec if TGT-01 bearing remains steady.",
-      evidence: [
-        { label: "TGT-01 CPA", value: "0.18 nm — below 0.5 nm threshold" },
-        { label: "Time to CPA", value: "~6 min at current closing rate" },
-        { label: "Bearing rate", value: "Steady — collision geometry confirmed" },
-        { label: "Comms status", value: "RF degraded — acoustic fallback active" },
-      ],
       generatedAt: mins(1),
     },
     {
       id: "de1",
       triggerEventId: "ev1",
-      situation:
-        "TGT-01 is bearing 047°T relative, closing at a combined closure rate of ~16 kts. CPA is 0.18 nm, crossing approximately 6 minutes from now. Rule 16 of COLREGS may apply — ownship may be the give-way vessel.",
-      reason:
-        "The contact's speed and heading create a classic crossing situation where ownship has the obligation to take early and substantial action. Autonomous logic assessed this against the mission track and current sea room.",
+      situation: "Fast mover encountered — collision risk",
+      action: "SIREN turned starboard to open CPA above safety threshold.",
       confidence: 88,
       confidenceLabel: "High",
-      recommendation:
-        "Prepare to authorize a manual starboard alteration to 090°T if autonomous correction is not executed in the next 90 seconds. Ensure acoustic link is ready for command relay if RF remains down.",
-      expectedNextStep:
-        "Course alteration to open CPA above 0.5 nm. System will reassess contact geometry after maneuver settles.",
-      evidence: [
-        { label: "TGT-01 bearing", value: "Steady at 040°T — collision geometry" },
-        { label: "CPA", value: "0.18 nm in ~6 min" },
-        { label: "Speed (TGT-01)", value: "12.4 kts, heading 220°T" },
-        { label: "Sea room to starboard", value: ">2 nm — maneuver viable" },
-      ],
       generatedAt: mins(2),
     },
     {
       id: "de2",
       triggerEventId: "ev2",
-      situation:
-        "Ownship is tracking approximately 3° left of the planned track on Leg 3. A correction maneuver has been initiated to return to the centerline within 400 m.",
-      reason:
-        "Wind-driven current from the northeast is imparting a consistent port set of 0.4 kts. The autonomous track-following algorithm applied a preemptive heading correction to compensate.",
+      situation: "Current pushing vessel off track",
+      action: "SIREN adjusted heading 5° starboard to return to planned route.",
       confidence: 94,
       confidenceLabel: "High",
-      recommendation:
-        "No action required. Track correction is within normal autonomous tolerance. Verify search coverage is not meaningfully impacted on the port side of the search box.",
-      expectedNextStep:
-        "Return to planned track within 3 minutes. Heading correction of +5° will be removed once back on centerline.",
-      evidence: [
-        { label: "Cross-track error", value: "310 m — within 400 m tolerance" },
-        { label: "Set and drift", value: "0.4 kts northeasterly" },
-        { label: "Correction heading", value: "+5° from nominal" },
-        { label: "ETA to centerline", value: "~3 min" },
-      ],
       generatedAt: mins(5),
     },
     {
       id: "de3",
       triggerEventId: "ev3",
-      situation:
-        "RF primary link has been silent for 9 minutes. Acoustic fallback is operating nominally. No command messages are queued. Vessel is operating autonomously within mission parameters.",
-      reason:
-        "RF degradation is consistent with known ducting conditions at this range and sea state. Acoustic link provides 1,200-baud command capability, which is sufficient for emergency override.",
+      situation: "RF communications lost",
+      action: "SIREN switched to acoustic backup and continued mission autonomously.",
       confidence: 71,
       confidenceLabel: "Moderate",
-      recommendation:
-        "If RF is not restored within 15 minutes, consider transmitting a contingency hold command over acoustic to freeze the vessel at the next waypoint. Current mission progress is unaffected.",
-      expectedNextStep:
-        "Acoustic keepalive pings every 120 seconds. RF auto-retry in progress — link expected to recover at WP-3 approach due to geometry change.",
-      evidence: [
-        { label: "RF last contact", value: "14:47Z (9 min ago)" },
-        { label: "Acoustic link", value: "Active — 1,200 baud" },
-        { label: "Queued commands", value: "None" },
-        { label: "RF retry", value: "Auto — every 60 sec" },
-      ],
       generatedAt: mins(9),
     },
   ],
 
-  // Keyed map for fast UI lookup — mirrors decisionEpisodes by triggerEventId + "default"
   decisionEpisodesByEvent: {
     default: {
       id: "de0",
       triggerEventId: null,
-      situation:
-        "UVS-241 SIREN is executing Search Leg 3 of 7 at 4.2 kts on heading 047°T. A fast-closing surface contact (TGT-01) has triggered a CPA breach alert. RF comms are degraded; acoustic backup is active.",
-      reason:
-        "Autonomous collision avoidance logic is actively monitoring TGT-01 and has flagged a potential Rule 16 give-way obligation. The vessel is evaluating an early course alteration to starboard to open the CPA margin above the 0.5 nm safety threshold.",
+      situation: "Fast mover approaching — CPA breach alert active",
+      action: "SIREN initiated starboard turn to increase separation from TGT-01.",
       confidence: 82,
       confidenceLabel: "High",
-      recommendation:
-        "Monitor TGT-01 behavior over the next 3 minutes. If CPA does not improve, consider issuing a manual course override to 090°T to create additional separation. No immediate intervention required.",
-      expectedNextStep:
-        "Autonomous starboard correction of ~15° initiated within 60 sec if TGT-01 bearing remains steady.",
-      evidence: [
-        { label: "TGT-01 CPA", value: "0.18 nm — below 0.5 nm threshold" },
-        { label: "Time to CPA", value: "~6 min at current closing rate" },
-        { label: "Bearing rate", value: "Steady — collision geometry confirmed" },
-        { label: "Comms status", value: "RF degraded — acoustic fallback active" },
-      ],
       generatedAt: mins(1),
     },
     ev1: {
       id: "de1",
       triggerEventId: "ev1",
-      situation:
-        "TGT-01 is bearing 047°T relative, closing at a combined closure rate of ~16 kts. CPA is 0.18 nm, crossing approximately 6 minutes from now. Rule 16 of COLREGS may apply — ownship may be the give-way vessel.",
-      reason:
-        "The contact's speed and heading create a classic crossing situation where ownship has the obligation to take early and substantial action. Autonomous logic assessed this against the mission track and current sea room.",
+      situation: "Fast mover encountered — collision risk",
+      action: "SIREN turned starboard to open CPA above safety threshold.",
       confidence: 88,
       confidenceLabel: "High",
-      recommendation:
-        "Prepare to authorize a manual starboard alteration to 090°T if autonomous correction is not executed in the next 90 seconds. Ensure acoustic link is ready for command relay if RF remains down.",
-      expectedNextStep:
-        "Course alteration to open CPA above 0.5 nm. System will reassess contact geometry after maneuver settles.",
-      evidence: [
-        { label: "TGT-01 bearing", value: "Steady at 040°T — collision geometry" },
-        { label: "CPA", value: "0.18 nm in ~6 min" },
-        { label: "Speed (TGT-01)", value: "12.4 kts, heading 220°T" },
-        { label: "Sea room to starboard", value: ">2 nm — maneuver viable" },
-      ],
       generatedAt: mins(2),
     },
     ev2: {
       id: "de2",
       triggerEventId: "ev2",
-      situation:
-        "Ownship is tracking approximately 3° left of the planned track on Leg 3. A correction maneuver has been initiated to return to the centerline within 400 m.",
-      reason:
-        "Wind-driven current from the northeast is imparting a consistent port set of 0.4 kts. The autonomous track-following algorithm applied a preemptive heading correction to compensate.",
+      situation: "Current pushing vessel off track",
+      action: "SIREN adjusted heading 5° starboard to return to planned route.",
       confidence: 94,
       confidenceLabel: "High",
-      recommendation:
-        "No action required. Track correction is within normal autonomous tolerance. Verify search coverage is not meaningfully impacted on the port side of the search box.",
-      expectedNextStep:
-        "Return to planned track within 3 minutes. Heading correction of +5° will be removed once back on centerline.",
-      evidence: [
-        { label: "Cross-track error", value: "310 m — within 400 m tolerance" },
-        { label: "Set and drift", value: "0.4 kts northeasterly" },
-        { label: "Correction heading", value: "+5° from nominal" },
-        { label: "ETA to centerline", value: "~3 min" },
-      ],
       generatedAt: mins(5),
     },
     ev3: {
       id: "de3",
       triggerEventId: "ev3",
-      situation:
-        "RF primary link has been silent for 9 minutes. Acoustic fallback is operating nominally. No command messages are queued. Vessel is operating autonomously within mission parameters.",
-      reason:
-        "RF degradation is consistent with known ducting conditions at this range and sea state. Acoustic link provides 1,200-baud command capability, which is sufficient for emergency override.",
+      situation: "RF communications lost",
+      action: "SIREN switched to acoustic backup and continued mission autonomously.",
       confidence: 71,
       confidenceLabel: "Moderate",
-      recommendation:
-        "If RF is not restored within 15 minutes, consider transmitting a contingency hold command over acoustic to freeze the vessel at the next waypoint. Current mission progress is unaffected.",
-      expectedNextStep:
-        "Acoustic keepalive pings every 120 seconds. RF auto-retry in progress — link expected to recover at WP-3 approach due to geometry change.",
-      evidence: [
-        { label: "RF last contact", value: "14:47Z (9 min ago)" },
-        { label: "Acoustic link", value: "Active — 1,200 baud" },
-        { label: "Queued commands", value: "None" },
-        { label: "RF retry", value: "Auto — every 60 sec" },
-      ],
       generatedAt: mins(9),
     },
   },
@@ -441,4 +344,438 @@ console.log("[FleetCommand:MockData] mockRawFeed created:", {
   episodeCount: 4,
   hasComms: true,
   hasTelemetry: true,
+});
+
+// ─── ASV-2: UVS-118 TRITON — ISR patrol, Virginia coast NE sector ─────────────
+export const mockRawFeed2: unknown = {
+  ownship: {
+    id: "ownship-2",
+    name: "UVS-118 TRITON",
+    position: { lat: 37.02, lon: -75.72 },
+    headingDeg: 135,
+    speedKts: 6.1,
+    depthM: null,
+    modeLabel: "AUTONOMOUS – PATROL ROUTE",
+    missionPhase: "Patrol Leg 2 of 4",
+    fuelPct: 78,
+    batteryPct: 82,
+    health: "ok",
+    updatedAt: mins(2),
+  },
+
+  mission: {
+    id: "msn-31",
+    missionName: "Op WATCHDOG – Sector 2",
+    missionType: "ISR Patrol",
+    plannedRoute: [
+      { lat: 36.98, lon: -75.78 },
+      { lat: 37.02, lon: -75.72 },
+      { lat: 37.06, lon: -75.65 },
+      { lat: 37.04, lon: -75.60 },
+      { lat: 36.99, lon: -75.63 },
+      { lat: 36.98, lon: -75.78 },
+    ],
+    actualTrack: [
+      { lat: 36.98, lon: -75.78 },
+      { lat: 37.00, lon: -75.75 },
+      { lat: 37.02, lon: -75.72 },
+    ],
+    waypoints: [
+      { id: "tw1", sequence: 1, position: { lat: 36.98, lon: -75.78 }, label: "WP-1 START", status: "completed" },
+      { id: "tw2", sequence: 2, position: { lat: 37.02, lon: -75.72 }, label: "WP-2", status: "active" },
+      { id: "tw3", sequence: 3, position: { lat: 37.06, lon: -75.65 }, label: "WP-3", status: "upcoming" },
+      { id: "tw4", sequence: 4, position: { lat: 37.04, lon: -75.60 }, label: "WP-4", status: "upcoming" },
+      { id: "tw5", sequence: 5, position: { lat: 36.99, lon: -75.63 }, label: "WP-5", status: "upcoming" },
+      { id: "tw6", sequence: 6, position: { lat: 36.98, lon: -75.78 }, label: "WP-6 END", status: "upcoming" },
+    ],
+    searchPolygon: [
+      { lat: 36.96, lon: -75.80 },
+      { lat: 37.08, lon: -75.80 },
+      { lat: 37.08, lon: -75.58 },
+      { lat: 36.96, lon: -75.58 },
+    ],
+    hazardZones: [
+      {
+        id: "thz1",
+        label: "Shipping Lane — Exclusion",
+        severity: "warning",
+        polygon: [
+          { lat: 37.03, lon: -75.69 },
+          { lat: 37.05, lon: -75.66 },
+          { lat: 37.04, lon: -75.64 },
+          { lat: 37.02, lon: -75.67 },
+        ],
+      },
+    ],
+    startedAt: hoursBehind(2),
+    estimatedEndAt: hoursAhead(6),
+  },
+
+  contacts: [
+    {
+      id: "tc1",
+      label: "CON-A",
+      type: "surface",
+      position: { lat: 37.04, lon: -75.68 },
+      headingDeg: 185,
+      speedKts: 8.7,
+      riskLevel: "elevated",
+      closestPointOfApproachNm: 0.52,
+      timeToClosestApproachMin: 18,
+      classification: "Container Ship",
+      source: "ais",
+      updatedAt: mins(3),
+    },
+    {
+      id: "tc2",
+      label: "CON-B",
+      type: "surface",
+      position: { lat: 36.99, lon: -75.66 },
+      headingDeg: 60,
+      speedKts: 2.1,
+      riskLevel: "nominal",
+      closestPointOfApproachNm: 2.1,
+      timeToClosestApproachMin: 45,
+      classification: "Sailing Vessel",
+      source: "radar",
+      updatedAt: mins(7),
+    },
+  ],
+
+  alerts: [
+    {
+      id: "tev1",
+      timestamp: mins(3),
+      severity: "warning",
+      category: "Contact Risk",
+      title: "Shipping lane conflict — CON-A approaching",
+      detail: "CON-A bearing 320°T at 0.52 nm CPA. Vessel entering exclusion zone margin.",
+      relatedContactId: "tc1",
+      isAcknowledged: false,
+    },
+    {
+      id: "tev2",
+      timestamp: mins(11),
+      severity: "info",
+      category: "Mission",
+      title: "WP-2 approach — transitioning leg 2",
+      detail: "TRITON within 0.4 nm of WP-2. Patrol leg 2 underway on schedule.",
+      relatedWaypointId: "tw2",
+      isAcknowledged: true,
+    },
+    {
+      id: "tev3",
+      timestamp: mins(22),
+      severity: "info",
+      category: "Contact",
+      title: "New contact — CON-B detected",
+      detail: "Slow-moving sailing vessel bearing 200°T at 2.1 nm. Nominal risk.",
+      relatedContactId: "tc2",
+      isAcknowledged: true,
+    },
+    {
+      id: "tev4",
+      timestamp: mins(40),
+      severity: "nominal",
+      category: "System",
+      title: "All sensors nominal — ISR payload active",
+      detail: "EO/IR camera and AIS receiver operating within spec. Data link healthy.",
+      isAcknowledged: true,
+    },
+  ],
+
+  decisionEpisodes: [
+    {
+      id: "tde0",
+      triggerEventId: null,
+      situation: "Container ship approaching patrol route",
+      action: "TRITON shifted patrol track 500m to port to avoid shipping lane conflict.",
+      confidence: 79,
+      confidenceLabel: "High",
+      generatedAt: mins(3),
+    },
+    {
+      id: "tde1",
+      triggerEventId: "tev1",
+      situation: "Container ship encountered — exclusion zone conflict",
+      action: "TRITON offset 500m to port to maintain safe standoff from CON-A.",
+      confidence: 83,
+      confidenceLabel: "High",
+      generatedAt: mins(3),
+    },
+  ],
+
+  decisionEpisodesByEvent: {
+    default: {
+      id: "tde0",
+      triggerEventId: null,
+      situation: "Container ship approaching patrol route",
+      action: "TRITON shifted patrol track 500m to port to avoid shipping lane conflict.",
+      confidence: 79,
+      confidenceLabel: "High",
+      generatedAt: mins(3),
+    },
+    tev1: {
+      id: "tde1",
+      triggerEventId: "tev1",
+      situation: "Container ship encountered — exclusion zone conflict",
+      action: "TRITON offset 500m to port to maintain safe standoff from CON-A.",
+      confidence: 83,
+      confidenceLabel: "High",
+      generatedAt: mins(3),
+    },
+  },
+
+  commsStatus: {
+    linkLabel: "RF Primary",
+    isStale: false,
+    lastContactAt: mins(1),
+    staleSec: 60,
+    degraded: false,
+  },
+
+  telemetry: {
+    vehicleId: "ownship-2",
+    ts: now.toISOString(),
+    batteryPct: 82,
+    propulsionState: "nominal",
+    powerDrawKw: 3.1,
+    cpuLoadPct: 22,
+    sensorHealth: {
+      gps: "ok",
+      ins: "ok",
+      sonar: "ok",
+      radar: "ok",
+      ais: "ok",
+    },
+    subsystemHealth: {
+      navigation: "ok",
+      propulsion: "ok",
+      communications: "ok",
+      payload: "ok",
+    },
+  },
+};
+
+// ─── ASV-3: UVS-305 AEGIS — Mine countermeasures, Virginia coast south ────────
+export const mockRawFeed3: unknown = {
+  ownship: {
+    id: "ownship-3",
+    name: "UVS-305 AEGIS",
+    position: { lat: 36.66, lon: -75.88 },
+    headingDeg: 22,
+    speedKts: 3.2,
+    depthM: null,
+    modeLabel: "AUTONOMOUS – MCM SURVEY",
+    missionPhase: "Survey Lane 5 of 12",
+    fuelPct: 45,
+    batteryPct: 61,
+    health: "warning",
+    updatedAt: mins(3),
+  },
+
+  mission: {
+    id: "msn-47",
+    missionName: "Op SWEEP – Sector 7",
+    missionType: "Mine Countermeasures",
+    plannedRoute: [
+      { lat: 36.62, lon: -75.90 },
+      { lat: 36.66, lon: -75.88 },
+      { lat: 36.70, lon: -75.86 },
+      { lat: 36.73, lon: -75.83 },
+      { lat: 36.71, lon: -75.79 },
+      { lat: 36.67, lon: -75.80 },
+      { lat: 36.62, lon: -75.90 },
+    ],
+    actualTrack: [
+      { lat: 36.62, lon: -75.90 },
+      { lat: 36.64, lon: -75.89 },
+      { lat: 36.66, lon: -75.88 },
+    ],
+    waypoints: [
+      { id: "aw1", sequence: 1, position: { lat: 36.62, lon: -75.90 }, label: "WP-1 START", status: "completed" },
+      { id: "aw2", sequence: 2, position: { lat: 36.66, lon: -75.88 }, label: "WP-2", status: "active" },
+      { id: "aw3", sequence: 3, position: { lat: 36.70, lon: -75.86 }, label: "WP-3", status: "upcoming" },
+      { id: "aw4", sequence: 4, position: { lat: 36.73, lon: -75.83 }, label: "WP-4", status: "upcoming" },
+      { id: "aw5", sequence: 5, position: { lat: 36.71, lon: -75.79 }, label: "WP-5", status: "upcoming" },
+      { id: "aw6", sequence: 6, position: { lat: 36.67, lon: -75.80 }, label: "WP-6", status: "upcoming" },
+      { id: "aw7", sequence: 7, position: { lat: 36.62, lon: -75.90 }, label: "WP-7 END", status: "upcoming" },
+    ],
+    searchPolygon: [
+      { lat: 36.60, lon: -75.93 },
+      { lat: 36.75, lon: -75.93 },
+      { lat: 36.75, lon: -75.77 },
+      { lat: 36.60, lon: -75.77 },
+    ],
+    hazardZones: [
+      {
+        id: "ahz1",
+        label: "Suspected Minefield — RESTRICTED",
+        severity: "critical",
+        polygon: [
+          { lat: 36.68, lon: -75.87 },
+          { lat: 36.70, lon: -75.84 },
+          { lat: 36.69, lon: -75.82 },
+          { lat: 36.67, lon: -75.85 },
+        ],
+      },
+    ],
+    startedAt: hoursBehind(4),
+    estimatedEndAt: hoursAhead(4),
+  },
+
+  contacts: [
+    {
+      id: "ac1",
+      label: "OBJ-01",
+      type: "unknown",
+      position: { lat: 36.68, lon: -75.85 },
+      headingDeg: 0,
+      speedKts: 0.0,
+      riskLevel: "elevated",
+      closestPointOfApproachNm: 0.3,
+      timeToClosestApproachMin: 14,
+      classification: "Bottom Anomaly – Possible Ordnance",
+      source: "sonar",
+      updatedAt: mins(6),
+    },
+  ],
+
+  alerts: [
+    {
+      id: "aev1",
+      timestamp: mins(6),
+      severity: "warning",
+      category: "Sensor",
+      title: "Sonar anomaly — possible bottom object",
+      detail: "MCM sonar detected bottom anomaly at 36.68°N 75.85°W. Flagged for re-pass verification.",
+      relatedContactId: "ac1",
+      isAcknowledged: false,
+    },
+    {
+      id: "aev2",
+      timestamp: mins(15),
+      severity: "warning",
+      category: "System",
+      title: "Battery below 65% — endurance caution",
+      detail: "Current 61% battery at 3.2 kts gives ~4.8 hr remaining. Survey completion at risk if power draw increases.",
+      isAcknowledged: false,
+    },
+    {
+      id: "aev3",
+      timestamp: mins(28),
+      severity: "info",
+      category: "Mission",
+      title: "Survey lane 5 started",
+      detail: "AEGIS transitioned to survey lane 5. MCM sensor active, recording sea floor data.",
+      isAcknowledged: true,
+    },
+    {
+      id: "aev4",
+      timestamp: mins(55),
+      severity: "info",
+      category: "Mission",
+      title: "Survey lanes 1–4 complete — coverage 33%",
+      detail: "Four of twelve survey lanes completed. No confirmed contacts in cleared sectors.",
+      isAcknowledged: true,
+    },
+  ],
+
+  decisionEpisodes: [
+    {
+      id: "ade0",
+      triggerEventId: null,
+      situation: "Sonar anomaly detected — possible bottom object",
+      action: "AEGIS queued re-pass maneuver on OBJ-01 for verification.",
+      confidence: 67,
+      confidenceLabel: "Moderate",
+      generatedAt: mins(6),
+    },
+    {
+      id: "ade1",
+      triggerEventId: "aev1",
+      situation: "Possible mine detected on sonar",
+      action: "AEGIS maintained 50m standoff and began re-pass verification sweep.",
+      confidence: 67,
+      confidenceLabel: "Moderate",
+      generatedAt: mins(6),
+    },
+    {
+      id: "ade2",
+      triggerEventId: "aev2",
+      situation: "Battery below endurance threshold",
+      action: "AEGIS reduced sensor duty cycle to extend mission range.",
+      confidence: 91,
+      confidenceLabel: "High",
+      generatedAt: mins(15),
+    },
+  ],
+
+  decisionEpisodesByEvent: {
+    default: {
+      id: "ade0",
+      triggerEventId: null,
+      situation: "Sonar anomaly detected — possible bottom object",
+      action: "AEGIS queued re-pass maneuver on OBJ-01 for verification.",
+      confidence: 67,
+      confidenceLabel: "Moderate",
+      generatedAt: mins(6),
+    },
+    aev1: {
+      id: "ade1",
+      triggerEventId: "aev1",
+      situation: "Possible mine detected on sonar",
+      action: "AEGIS maintained 50m standoff and began re-pass verification sweep.",
+      confidence: 67,
+      confidenceLabel: "Moderate",
+      generatedAt: mins(6),
+    },
+    aev2: {
+      id: "ade2",
+      triggerEventId: "aev2",
+      situation: "Battery below endurance threshold",
+      action: "AEGIS reduced sensor duty cycle to extend mission range.",
+      confidence: 91,
+      confidenceLabel: "High",
+      generatedAt: mins(15),
+    },
+  },
+
+  commsStatus: {
+    linkLabel: "RF Primary",
+    isStale: false,
+    lastContactAt: mins(2),
+    staleSec: 120,
+    degraded: false,
+  },
+
+  telemetry: {
+    vehicleId: "ownship-3",
+    ts: now.toISOString(),
+    batteryPct: 61,
+    propulsionState: "nominal",
+    powerDrawKw: 2.3,
+    cpuLoadPct: 31,
+    sensorHealth: {
+      gps: "ok",
+      ins: "ok",
+      sonar: "ok",
+      radar: "ok",
+      ais: "ok",
+    },
+    subsystemHealth: {
+      navigation: "ok",
+      propulsion: "ok",
+      communications: "ok",
+      payload: "warning",
+    },
+  },
+};
+
+/** All three ASV raw feeds — index matches ASV number (0=SIREN, 1=TRITON, 2=AEGIS) */
+export const mockRawFeeds: unknown[] = [mockRawFeed, mockRawFeed2, mockRawFeed3];
+
+console.log("[FleetCommand:MockData] mockRawFeeds array created:", {
+  asvCount: 3,
+  ids: ["ownship-1 SIREN", "ownship-2 TRITON", "ownship-3 AEGIS"],
 });

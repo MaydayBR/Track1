@@ -304,21 +304,22 @@ import type {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const r = raw as any;
   
-    const evidence: EvidencePoint[] = isArray(r.evidence)
+    const evidence: EvidencePoint[] | undefined = isArray(r.evidence)
       ? r.evidence.map(normalizeEvidencePoint)
-      : [];
+      : undefined;
   
     return {
       id: getString(r, "id", "de-unknown"),
       triggerEventId: typeof r.triggerEventId === "string" ? r.triggerEventId : null,
       situation: getString(r, "situation", "No situation data available."),
-      reason: getString(r, "reason", "No reason data available."),
+      action: getString(r, "action", "No action data available."),
       confidence: getNumber(r, "confidence", 50),
       confidenceLabel: getString(r, "confidenceLabel", "Moderate"),
-      recommendation: getString(r, "recommendation", "Monitor situation."),
-      expectedNextStep: getString(r, "expectedNextStep", "Awaiting update."),
-      evidence,
       generatedAt: getDate(r, "generatedAt"),
+      reason: typeof r.reason === "string" ? r.reason : undefined,
+      recommendation: typeof r.recommendation === "string" ? r.recommendation : undefined,
+      expectedNextStep: typeof r.expectedNextStep === "string" ? r.expectedNextStep : undefined,
+      evidence,
     };
   }
   

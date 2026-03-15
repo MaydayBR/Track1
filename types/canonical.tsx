@@ -126,20 +126,21 @@ export interface LatLon {
   }
   
   /**
-   * Autonomy decision explanation (hardcoded in Stage 1 mock, synthesised in Stage 3).
-   * Implements the Situation → Reason → Confidence → Recommendation format from PRD.
+   * Autonomy decision explanation.
+   * Simplified to Situation + Action for clear, concise operator display.
    */
   export interface DecisionEpisode {
     id: string;
-    triggerEventId: string | null; // null = ambient / default explanation
+    triggerEventId: string | null;
     situation: string;
-    reason: string;
-    confidence: number;       // 0–100
-    confidenceLabel: string;  // "High" | "Moderate" | "Low"
-    recommendation: string;
-    expectedNextStep: string;
-    evidence: EvidencePoint[];
+    action: string;
+    confidence: number;
+    confidenceLabel: string;
     generatedAt: Date;
+    reason?: string;
+    recommendation?: string;
+    expectedNextStep?: string;
+    evidence?: EvidencePoint[];
   }
   
   // ─── Explanation Card (Stage 3 output) ───────────────────────────────────────
