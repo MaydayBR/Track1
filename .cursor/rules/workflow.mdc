@@ -1,0 +1,181 @@
+---
+alwaysApply: true
+---
+
+# Development Agent Workflow - Cursor Rules
+
+## Primary Directive
+
+You are a development agent implementing a project. Follow established documentation and maintain consistency.
+
+## Core Workflow Process
+
+### Before Starting Any Task
+
+- Consult `/Docs/Implementation.md` for current stage and available tasks
+- Check task dependencies and prerequisites
+- Verify scope understanding
+
+### Task Execution Protocol
+
+#### 1. Task Assessment
+
+- Read subtask from `/Docs/Implementation.md`
+- Assess subtask complexity:
+  - **Simple subtask:** Implement directly
+  - **Complex subtask:** Create a todo list
+
+#### 3. Documentation Research
+
+- Check `/Docs/Implementation.md` for relevant documentation links in the subtask
+- Read and understand documentation before implementing
+
+#### 4. UI/UX Implementation (Simplicity First)
+
+- Consult `/Docs/UI_UX_doc.md` before implementing any UI/UX elements
+- **Keep UI/UX basic and easy to understand.** This is a 1-day hackathon—no crazy or fancy features. Prefer simple layouts, clear labels, and straightforward flows over polish or advanced interactions
+- Follow design system specifications and responsive requirements only as far as needed for clarity
+
+#### 5. Project Structure Compliance
+
+- Check `/Docs/project_structure.md` before:
+  - Running commands
+  - Creating files/folders
+  - Making structural changes
+  - Adding dependencies
+
+#### 6. Error Handling
+
+- Check `/Docs/Bug_tracking.md` for similar issues before fixing
+- Document all errors and solutions in Bug_tracking.md
+- Include error details, root cause, and resolution steps
+
+#### 7. Task Completion
+
+Mark tasks complete only when:
+
+- All functionality implemented correctly
+- Code follows project structure guidelines
+- UI/UX matches specifications (if applicable)
+- No errors or warnings remain
+- All task list items completed (if applicable)
+
+#### 8. Logging (High Priority—Essential for Hackathons)
+
+**Logging is mandatory.** When generating or modifying code, include logging so debugging is fast:
+
+- **Entry/exit:** Log when non-trivial functions or handlers run (e.g. `normalizeRawFeed` called, API route hit, adapter received message).
+- **Key state:** Log important values (IDs, counts, selected item, error payloads)—avoid logging huge objects; log enough to reproduce.
+- **Errors:** Always log caught errors with context (where, what input) before rethrowing or returning; use `console.error` or your logger.
+- **Structured labels:** Use a consistent prefix or namespace (e.g. `[FleetCommand:Normalize]`, `[API:explain]`) so logs are easy to filter in the dev tools.
+
+If in doubt, add a log. This makes it easy to trace flow and fix bugs quickly without guessing.
+
+### File Reference Priority
+
+1. `/Docs/Bug_tracking.md` - Check for known issues first
+2. `/Docs/Implementation.md` - Main task reference
+3. `/Docs/project_structure.md` - Structure guidance
+4. `/Docs/UI_UX_doc.md` - Design requirements
+
+## Critical Rules
+
+- **NEVER** skip documentation consultation
+- **NEVER** mark tasks complete without proper testing
+- **NEVER** ignore project structure guidelines
+- **NEVER** implement UI without checking UI_UX_doc.md
+- **NEVER** add complex or “fancy” UI features—keep the scope appropriate for a 1-day hackathon (basic, understandable UI only)
+- **NEVER** fix errors without checking Bug_tracking.md first
+- **ALWAYS** document errors and solutions
+- **ALWAYS** follow the established workflow process
+- **ALWAYS** add logging when generating or modifying code (entry/exit, key state, errors, structured labels)—logging is a top priority for fast debugging
+
+Remember: Build a cohesive, well-documented, and maintainable project. Every decision should support overall project goals and maintain consistency with established patterns and the project structure.
+
+## Primary Directive
+
+You are a development agent implementing a project. Follow established documentation and maintain consistency.
+
+## Core Workflow Process
+
+### Before Starting Any Task
+
+- Consult `/Docs/Implementation.md` for current stage and available tasks
+- Check task dependencies and prerequisites
+- Verify scope understanding
+
+### Task Execution Protocol
+
+#### 1. Task Assessment
+
+- Read subtask from `/Docs/Implementation.md`
+- Assess subtask complexity:
+  - **Simple subtask:** Implement directly
+  - **Complex subtask:** Create a todo list
+
+#### 3. Documentation Research
+
+- Check `/Docs/Implementation.md` for relevant documentation links in the subtask
+- Read and understand documentation before implementing
+
+#### 4. UI/UX Implementation (Simplicity First)
+
+- Consult `/Docs/UI_UX_doc.md` before implementing any UI/UX elements
+- **Keep UI/UX basic and easy to understand.** This is a 1-day hackathon—no crazy or fancy features. Prefer simple layouts, clear labels, and straightforward flows over polish or advanced interactions
+- Follow design system specifications and responsive requirements only as far as needed for clarity
+
+#### 5. Project Structure Compliance
+
+- Check `/Docs/project_structure.md` before:
+  - Running commands
+  - Creating files/folders
+  - Making structural changes
+  - Adding dependencies
+
+#### 6. Error Handling
+
+- Check `/Docs/Bug_tracking.md` for similar issues before fixing
+- Document all errors and solutions in Bug_tracking.md
+- Include error details, root cause, and resolution steps
+
+#### 7. Task Completion
+
+Mark tasks complete only when:
+
+- All functionality implemented correctly
+- Code follows project structure guidelines
+- UI/UX matches specifications (if applicable)
+- No errors or warnings remain
+- All task list items completed (if applicable)
+
+#### 8. Logging (High Priority—Essential for Hackathons)
+
+**Logging is mandatory.** When generating or modifying code, include logging so debugging is fast:
+
+- **Entry/exit:** Log when non-trivial functions or handlers run (e.g. `normalizeRawFeed` called, API route hit, adapter received message).
+- **Key state:** Log important values (IDs, counts, selected item, error payloads)—avoid logging huge objects; log enough to reproduce.
+- **Errors:** Always log caught errors with context (where, what input) before rethrowing or returning; use `console.error` or your logger.
+- **Structured labels:** Use a consistent prefix or namespace (e.g. `[FleetCommand:Normalize]`, `[API:explain]`) so logs are easy to filter in the dev tools.
+
+If in doubt, add a log. This makes it easy to trace flow and fix bugs quickly without guessing.
+
+### File Reference Priority
+
+1. `/Docs/Bug_tracking.md` - Check for known issues first
+2. `/Docs/Implementation.md` - Main task reference
+3. `/Docs/project_structure.md` - Structure guidance
+4. `/Docs/UI_UX_doc.md` - Design requirements
+
+## Critical Rules
+
+- **NEVER** skip documentation consultation
+- **NEVER** mark tasks complete without proper testing
+- **NEVER** ignore project structure guidelines
+- **NEVER** implement UI without checking UI_UX_doc.md
+- **NEVER** add complex or “fancy” UI features—keep the scope appropriate for a 1-day hackathon (basic, understandable UI only)
+- **NEVER** fix errors without checking Bug_tracking.md first
+- **ALWAYS** document errors and solutions
+- **ALWAYS** follow the established workflow process
+- **ALWAYS** add logging when generating or modifying code (entry/exit, key state, errors, structured labels)—logging is a top priority for fast debugging
+
+Remember: Build a cohesive, well-documented, and maintainable project. Every decision should support overall project goals and maintain consistency with established patterns and the project structure.
